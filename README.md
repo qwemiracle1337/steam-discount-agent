@@ -36,7 +36,7 @@ AI-агент для подбора игр в Steam, проверки актуа
 
 ### 1. Сценарии использования (UML Use Case)
 
-Диаграмма отражает основные сценарии работы пользователя и инженера с системой по стандарту UML 2.5 (исходник draw.io: [docs/use_case.drawio](docs/use_case.drawio)):
+Диаграмма отражает пользовательские сценарии работы с системой по стандарту UML 2.5 (исходник draw.io: [docs/use_case.drawio](docs/use_case.drawio)):
 
 ![UML Use Case Diagram](docs/use_case.png)
 
