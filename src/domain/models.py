@@ -24,12 +24,14 @@ class SteamGamePrice:
 
     appid: int
     title: str
-    current_price_usd: float
-    original_price_usd: float
+    current_price: float
+    original_price: float
     discount_percent: int
     currency: str
     store_url: str
     short_description: str = ""
+    current_price_usd: float | None = None
+    original_price_usd: float | None = None
 
 
 @dataclass(frozen=True)
@@ -54,19 +56,21 @@ class WishlistItem:
     user_id: str
     game_title: str
     steam_appid: int | None
-    target_price_usd: float
-    last_checked_price_usd: float | None
+    target_price: float
+    last_checked_price: float | None
+    currency: str
     created_at: datetime
 
 
 @dataclass(frozen=True)
 class DiscountAlertEvent:
-    """Событие срабатывания уведомления о скидке (цена <= target_price_usd)."""
+    """Событие срабатывания уведомления о скидке (цена <= target_price)."""
 
     wishlist_id: int
     game_title: str
-    target_price_usd: float
-    current_price_usd: float
+    target_price: float
+    current_price: float
+    currency: str
     discount_percent: int
     message: str
 

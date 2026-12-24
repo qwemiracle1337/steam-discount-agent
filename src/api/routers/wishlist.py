@@ -32,7 +32,8 @@ def add_wishlist_item(
     try:
         item = wishlist_service.add_game(
             game_title=payload.game_title,
-            target_price_usd=payload.target_price_usd,
+            target_price=payload.target_price,
+            currency=payload.currency,
             user_id=payload.user_id,
         )
     except ValueError as exc:

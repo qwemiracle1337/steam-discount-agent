@@ -39,8 +39,13 @@ class StubCheckpointer:
 
 
 class StubRagService:
-    def search_games(self, query: str, top_k: int = 3) -> list[GameChunk]:
-        return [
+    def search_games(
+        self,
+        query: str,
+        top_k: int = 3,
+        min_score: float | None = None,
+    ) -> list[GameChunk]:
+        chunks = [
             GameChunk(
                 doc_id="hades",
                 steam_appid=1145360,
@@ -52,7 +57,10 @@ class StubRagService:
                 score=0.9123,
                 content="Динамичный изометрический рогалик по древнегреческой мифологии.",
             )
-        ][:top_k]
+        ]
+        if min_score is not None:
+            chunks = [c for c in chunks if c.score >= min_score]
+        return chunks[:top_k]
 
 
 class StubWishlistService:
@@ -63,8 +71,9 @@ class StubWishlistService:
                 user_id="default",
                 game_title="Hades",
                 steam_appid=1145360,
-                target_price_usd=15.0,
-                last_checked_price_usd=9.99,
+                target_price=400.0,
+                last_checked_price=220.0,
+                currency="RUB",
                 created_at=datetime.now(UTC),
             )
         ]
@@ -72,14 +81,21 @@ class StubWishlistService:
     def list_games(self, user_id: str = "default"):
         return self._items
 
-    def add_game(self, game_title: str, target_price_usd: float, user_id: str = "default"):
+    def add_game(
+        self,
+        game_title: str,
+        target_price: float,
+        currency: str = "RUB",
+        user_id: str = "default",
+    ):
         item = WishlistItem(
             id=2,
             user_id=user_id,
             game_title=game_title,
             steam_appid=1245620,
-            target_price_usd=target_price_usd,
-            last_checked_price_usd=39.99,
+            target_price=target_price,
+            last_checked_price=703.0,
+            currency=currency,
             created_at=datetime.now(UTC),
         )
         self._items.append(item)
@@ -93,10 +109,11 @@ class StubWishlistService:
             DiscountAlertEvent(
                 wishlist_id=1,
                 game_title="Hades",
-                target_price_usd=15.0,
-                current_price_usd=9.99,
-                discount_percent=60,
-                message="СКИДКА! Hades стоит $9.99 (-60%).",
+                target_price=400.0,
+                current_price=220.0,
+                currency="RUB",
+                discount_percent=75,
+                message="Цена на «Hades» снизилась до 220 ₽ (скидка -75%).",
             )
         ]
 
@@ -152,7 +169,7 @@ def test_health_endpoint():
 
 def test_rag_search_endpoint():
     client = _make_test_client()
-    resp = client.post("/rag/search", json={"query": "рогалик", "top_k": 3})
+    resp = client.post("/rag/search", json={"query": "рогалик", "top_k": 3, "min_score": 0.15})
     assert resp.status_code == 200
     body = resp.json()
     assert len(body["chunks"]) == 1
@@ -163,9 +180,13 @@ def test_wishlist_endpoints():
     client = _make_test_client()
     assert len(client.get("/wishlist").json()) == 1
 
-    created = client.post("/wishlist", json={"game_title": "ELDEN RING", "target_price_usd": 35.0})
+    created = client.post(
+        "/wishlist",
+        json={"game_title": "Project Zomboid", "target_price": 800.0, "currency": "RUB"},
+    )
     assert created.status_code == 201
-    assert created.json()["game_title"] == "ELDEN RING"
+    assert created.json()["game_title"] == "Project Zomboid"
+    assert created.json()["currency"] == "RUB"
 
     alerts = client.post("/wishlist/check-alerts")
     assert alerts.status_code == 200

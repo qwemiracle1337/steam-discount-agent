@@ -15,23 +15,31 @@ CREATE TABLE IF NOT EXISTS wishlist_alerts (
     steam_appid INTEGER,
     target_price_usd DOUBLE PRECISION NOT NULL CHECK (target_price_usd >= 0),
     last_checked_price_usd DOUBLE PRECISION,
+    currency VARCHAR(8) NOT NULL DEFAULT 'RUB',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (user_id, game_title)
 );
+
+ALTER TABLE wishlist_alerts
+    ADD COLUMN IF NOT EXISTS currency VARCHAR(8) NOT NULL DEFAULT 'RUB';
 
 CREATE TABLE IF NOT EXISTS discount_notifications (
     id SERIAL PRIMARY KEY,
     wishlist_id INTEGER NOT NULL REFERENCES wishlist_alerts(id) ON DELETE CASCADE,
     observed_price_usd DOUBLE PRECISION NOT NULL,
+    currency VARCHAR(8) NOT NULL DEFAULT 'RUB',
     discount_percent INTEGER NOT NULL DEFAULT 0,
     message TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE discount_notifications
+    ADD COLUMN IF NOT EXISTS currency VARCHAR(8) NOT NULL DEFAULT 'RUB';
 """
 
 
 class PostgresWishlistRepository:
-    """Репозиторий для таблиц wishlist_alerts и discount_notifications в PostgreSQL 16."""
+    """Репозиторий таблиц wishlist_alerts и discount_notifications в PostgreSQL 16."""
 
     def __init__(self, dsn: str):
         self._dsn = dsn
@@ -58,30 +66,34 @@ class PostgresWishlistRepository:
         self,
         user_id: str,
         game_title: str,
-        target_price_usd: float,
+        target_price: float,
+        currency: str = "RUB",
         steam_appid: int | None = None,
-        last_checked_price_usd: float | None = None,
+        last_checked_price: float | None = None,
     ) -> WishlistItem:
         sql = """
-        INSERT INTO wishlist_alerts (user_id, game_title, steam_appid, target_price_usd, last_checked_price_usd)
-        VALUES (%s, %s, %s, %s, %s)
+        INSERT INTO wishlist_alerts (
+            user_id, game_title, steam_appid, target_price_usd, last_checked_price_usd, currency
+        )
+        VALUES (%s, %s, %s, %s, %s, %s)
         ON CONFLICT (user_id, game_title)
         DO UPDATE SET
             target_price_usd = EXCLUDED.target_price_usd,
+            currency = EXCLUDED.currency,
             steam_appid = COALESCE(EXCLUDED.steam_appid, wishlist_alerts.steam_appid),
             last_checked_price_usd = COALESCE(EXCLUDED.last_checked_price_usd, wishlist_alerts.last_checked_price_usd)
-        RETURNING id, user_id, game_title, steam_appid, target_price_usd, last_checked_price_usd, created_at;
+        RETURNING id, user_id, game_title, steam_appid, target_price_usd, last_checked_price_usd, currency, created_at;
         """
         with self._conn() as conn:
             row = conn.execute(
                 sql,
-                (user_id, game_title.strip(), steam_appid, float(target_price_usd), last_checked_price_usd),
+                (user_id, game_title.strip(), steam_appid, float(target_price), last_checked_price, currency),
             ).fetchone()
         return self._to_model(row)
 
     def list_items(self, user_id: str = "default") -> list[WishlistItem]:
         sql = """
-        SELECT id, user_id, game_title, steam_appid, target_price_usd, last_checked_price_usd, created_at
+        SELECT id, user_id, game_title, steam_appid, target_price_usd, last_checked_price_usd, currency, created_at
         FROM wishlist_alerts
         WHERE user_id = %s
         ORDER BY created_at DESC, id DESC;
@@ -96,32 +108,40 @@ class PostgresWishlistRepository:
             cur = conn.execute(sql, (user_id, game_title.strip()))
             return cur.rowcount > 0
 
-    def update_last_price(self, wishlist_id: int, price_usd: float, steam_appid: int | None = None) -> None:
+    def update_last_price(
+        self,
+        wishlist_id: int,
+        price: float,
+        currency: str | None = None,
+        steam_appid: int | None = None,
+    ) -> None:
         sql = """
         UPDATE wishlist_alerts
         SET last_checked_price_usd = %s,
+            currency = COALESCE(%s, currency),
             steam_appid = COALESCE(%s, steam_appid)
         WHERE id = %s;
         """
         with self._conn() as conn:
-            conn.execute(sql, (float(price_usd), steam_appid, wishlist_id))
+            conn.execute(sql, (float(price), currency, steam_appid, wishlist_id))
 
     def log_notification(self, event: DiscountAlertEvent) -> int:
         sql = """
-        INSERT INTO discount_notifications (wishlist_id, observed_price_usd, discount_percent, message)
-        VALUES (%s, %s, %s, %s)
+        INSERT INTO discount_notifications (wishlist_id, observed_price_usd, currency, discount_percent, message)
+        VALUES (%s, %s, %s, %s, %s)
         RETURNING id;
         """
         with self._conn() as conn:
             row = conn.execute(
                 sql,
-                (event.wishlist_id, event.current_price_usd, event.discount_percent, event.message),
+                (event.wishlist_id, event.current_price, event.currency, event.discount_percent, event.message),
             ).fetchone()
         return int(row["id"])
 
     def list_recent_notifications(self, limit: int = 20) -> list[dict]:
         sql = """
-        SELECT n.id, w.game_title, w.target_price_usd, n.observed_price_usd,
+        SELECT n.id, w.game_title, w.target_price_usd AS target_price,
+               n.observed_price_usd AS observed_price, n.currency,
                n.discount_percent, n.message, n.created_at
         FROM discount_notifications n
         JOIN wishlist_alerts w ON w.id = n.wishlist_id
@@ -145,7 +165,8 @@ class PostgresWishlistRepository:
             user_id=str(row["user_id"]),
             game_title=str(row["game_title"]),
             steam_appid=row["steam_appid"],
-            target_price_usd=float(row["target_price_usd"]),
-            last_checked_price_usd=float(row["last_checked_price_usd"]) if row["last_checked_price_usd"] is not None else None,
+            target_price=float(row["target_price_usd"]),
+            last_checked_price=float(row["last_checked_price_usd"]) if row["last_checked_price_usd"] is not None else None,
+            currency=str(row.get("currency") or "RUB"),
             created_at=row["created_at"],
         )

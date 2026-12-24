@@ -120,9 +120,10 @@ class RagService:
         query: str,
         top_k: int = 3,
         use_reranker: bool | None = None,
+        min_score: float | None = None,
     ) -> list[GameChunk]:
         apply_rerank = self._use_reranker if use_reranker is None else use_reranker
-        candidate_k = max(top_k * 3, 10) if apply_rerank else top_k
+        candidate_k = max(top_k * 3, 12) if apply_rerank else top_k
 
         q_in = f"query: {query}" if self._use_e5_prefix else query
         q_vec = self.embedder.encode([q_in], normalize_embeddings=True)[0].tolist()
@@ -138,8 +139,8 @@ class RagService:
                 zip(candidates, logits),
                 key=lambda item: float(item[1]),
                 reverse=True,
-            )[:top_k]
-            chunks = [
+            )
+            reranked = [
                 GameChunk(
                     doc_id=ch.doc_id,
                     steam_appid=ch.steam_appid,
@@ -153,9 +154,14 @@ class RagService:
                 )
                 for ch, logit in scored
             ]
+            if min_score is not None:
+                reranked = [ch for ch in reranked if ch.score >= min_score]
+            chunks = reranked[:top_k]
             mode_label = "Qdrant + Cross-Encoder"
         else:
             chunks = candidates[:top_k]
+            if min_score is not None:
+                chunks = [ch for ch in chunks if ch.score >= min_score]
             mode_label = "Qdrant Dense"
 
         # Явное структурированное логирование извлеченных чанков (обязательное требование ТЗ)

@@ -6,9 +6,18 @@ from src.services.cheapshark_client import CheapSharkClient
 from src.services.steam_client import SteamStoreClient
 
 
-def is_discount_triggered(current_price_usd: float, target_price_usd: float) -> bool:
+def format_price(amount: float, currency: str) -> str:
+    cur = (currency or "RUB").upper()
+    if cur == "RUB":
+        return f"{amount:.0f} ₽" if float(amount).is_integer() else f"{amount:.2f} ₽"
+    if cur == "USD":
+        return f"${amount:.2f}"
+    return f"{amount:.2f} {cur}"
+
+
+def is_discount_triggered(current_price: float, target_price: float) -> bool:
     """Чистое доменное правило срабатывания алерта по целевой цене."""
-    return current_price_usd >= 0.0 and current_price_usd <= target_price_usd + 1e-6
+    return current_price >= 0.0 and current_price <= target_price + 1e-6
 
 
 class WishlistService:
@@ -24,24 +33,37 @@ class WishlistService:
         self._steam = steam_client
         self._cheapshark = cheapshark_client
 
-    def add_game(self, game_title: str, target_price_usd: float, user_id: str = "default") -> WishlistItem:
-        if target_price_usd < 0:
+    def add_game(
+        self,
+        game_title: str,
+        target_price: float,
+        currency: str = "RUB",
+        user_id: str = "default",
+    ) -> WishlistItem:
+        if target_price < 0:
             raise ValueError("Целевая цена не может быть отрицательной.")
-        steam_info = self._steam.search_game(game_title)
+
+        req_currency = (currency or "RUB").upper()
+        cc = "US" if req_currency == "USD" else "RU"
+        steam_info = self._steam.search_game(game_title, country_code=cc)
+
         appid = steam_info.appid if steam_info else None
-        cur_price = steam_info.current_price_usd if steam_info else None
+        cur_price = steam_info.current_price if steam_info else None
         resolved_title = steam_info.title if steam_info else game_title.strip()
+        resolved_currency = steam_info.currency if steam_info else req_currency
 
         item = self._repo.upsert_item(
             user_id=user_id,
             game_title=resolved_title,
-            target_price_usd=target_price_usd,
+            target_price=target_price,
+            currency=resolved_currency,
             steam_appid=appid,
-            last_checked_price_usd=cur_price,
+            last_checked_price=cur_price,
         )
         logger.info(
             f"[Wishlist] Добавлено/обновлено: '{item.game_title}' "
-            f"(target <= ${item.target_price_usd:.2f}, current={item.last_checked_price_usd})"
+            f"(цель <= {format_price(item.target_price, item.currency)}, "
+            f"текущая={format_price(item.last_checked_price, item.currency) if item.last_checked_price is not None else 'н/д'})"
         )
         return item
 
@@ -56,29 +78,34 @@ class WishlistService:
         triggered: list[DiscountAlertEvent] = []
 
         for item in items:
-            steam_info = self._steam.search_game(item.game_title)
+            cc = "US" if item.currency.upper() == "USD" else "RU"
+            steam_info = self._steam.search_game(item.game_title, country_code=cc)
             if steam_info is not None:
-                cur_price = steam_info.current_price_usd
+                cur_price = steam_info.current_price
                 discount = steam_info.discount_percent
-                self._repo.update_last_price(item.id, cur_price, steam_info.appid)
+                cur_currency = steam_info.currency
+                self._repo.update_last_price(item.id, cur_price, cur_currency, steam_info.appid)
             else:
                 cs_info = self._cheapshark.get_price_history(item.game_title)
                 if cs_info is None:
                     continue
                 cur_price = cs_info.current_best_usd
                 discount = cs_info.discount_percent
-                self._repo.update_last_price(item.id, cur_price)
+                cur_currency = "USD"
+                self._repo.update_last_price(item.id, cur_price, cur_currency)
 
-            if is_discount_triggered(cur_price, item.target_price_usd):
+            if cur_currency == item.currency and is_discount_triggered(cur_price, item.target_price):
+                discount_txt = f" (скидка -{discount}%)" if discount > 0 else ""
                 msg = (
-                    f"СКИДКА! Игра '{item.game_title}' сейчас стоит ${cur_price:.2f} "
-                    f"(скидка -{discount}%), что не выше вашей цели ${item.target_price_usd:.2f}."
+                    f"Цена на «{item.game_title}» снизилась до {format_price(cur_price, cur_currency)}"
+                    f"{discount_txt} - ниже вашей цели {format_price(item.target_price, item.currency)}."
                 )
                 ev = DiscountAlertEvent(
                     wishlist_id=item.id,
                     game_title=item.game_title,
-                    target_price_usd=item.target_price_usd,
-                    current_price_usd=cur_price,
+                    target_price=item.target_price,
+                    current_price=cur_price,
+                    currency=cur_currency,
                     discount_percent=discount,
                     message=msg,
                 )

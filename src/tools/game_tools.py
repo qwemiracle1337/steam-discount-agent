@@ -24,17 +24,21 @@ def build_agent_tools(
 
     @tool
     def search_games_kb(query: str, top_k: int = 3) -> str:
-        """Семантический векторный поиск по базе знаний Steam-игр в Qdrant.
+        """Семантический векторный поиск по базе знаний Steam-игр в Qdrant с Cross-Encoder реранкингом.
         Используй, когда пользователь просит подобрать или порекомендовать игру по жанру,
         атмосфере, механикам, наличию кооператива, отзывам или системным требованиям.
         """
-        chunks = rag_service.search_games(query=query, top_k=max(1, min(int(top_k), 5)))
+        chunks = rag_service.search_games(
+            query=query,
+            top_k=max(1, min(int(top_k), 5)),
+            min_score=0.15,
+        )
         buf = TURN_CHUNKS_CTX.get()
         if buf is not None:
             buf.extend(chunks)
 
         if not chunks:
-            return "В векторной базе Qdrant не найдено подходящих игр."
+            return "В базе знаний Qdrant не найдено достаточно релевантных игр по этому запросу."
 
         payload = [
             {
@@ -53,8 +57,8 @@ def build_agent_tools(
 
     @tool
     def search_steam_game(title: str) -> str:
-        """Получает актуальную цену, процент скидки, appid и описание конкретной игры
-        напрямую из публичного Steam Store API.
+        """Получает актуальную цену (в российском Steam в RUB, при недоступности - в USD),
+        процент скидки, appid и описание конкретной игры из Steam Store API.
         """
         logger.info(f"[Tool:search_steam_game] Запрос к Steam Store API: title='{title}'")
         info = steam_client.search_game(title)
@@ -64,10 +68,11 @@ def build_agent_tools(
             {
                 "appid": info.appid,
                 "title": info.title,
-                "current_price_usd": info.current_price_usd,
-                "original_price_usd": info.original_price_usd,
-                "discount_percent": info.discount_percent,
+                "current_price": info.current_price,
+                "original_price": info.original_price,
                 "currency": info.currency,
+                "discount_percent": info.discount_percent,
+                "current_price_usd": info.current_price_usd,
                 "store_url": info.store_url,
                 "short_description": info.short_description,
             },
@@ -76,7 +81,7 @@ def build_agent_tools(
 
     @tool
     def check_price_history(title: str) -> str:
-        """Проверяет историю скидок и исторический минимум цены (all-time low) игры
+        """Проверяет историю скидок и исторический минимум цены (all-time low в USD) игры
         через CheapShark API и выдает рекомендацию, выгодно ли покупать сейчас.
         """
         logger.info(f"[Tool:check_price_history] Запрос к CheapShark API: title='{title}'")
@@ -98,24 +103,34 @@ def build_agent_tools(
         )
 
     @tool
-    def manage_wishlist(action: str, game_title: str = "", target_price_usd: float = 0.0) -> str:
+    def manage_wishlist(
+        action: str,
+        game_title: str = "",
+        target_price: float = 0.0,
+        currency: str = "RUB",
+    ) -> str:
         """Управляет вишлистом отслеживания скидок в PostgreSQL.
         Параметр action:
-        - 'add' - добавить игру с целевой ценой target_price_usd (в USD);
+        - 'add' - добавить игру с целевой ценой target_price (по умолчанию в RUB);
         - 'list' - показать все отслеживаемые игры в вишлисте;
         - 'remove' - удалить игру game_title из вишлиста;
         - 'check_alerts' - проверить актуальные цены и сгенерировать уведомления о скидках.
         """
         act = (action or "").strip().lower()
         logger.info(
-            f"[Tool:manage_wishlist] action='{act}', game_title='{game_title}', target_price_usd={target_price_usd}"
+            f"[Tool:manage_wishlist] action='{act}', game_title='{game_title}', "
+            f"target_price={target_price} {currency}"
         )
 
         if act == "add":
             if not game_title.strip():
                 return "Ошибка: укажите название игры для добавления в вишлист."
             try:
-                item = wishlist_service.add_game(game_title=game_title, target_price_usd=float(target_price_usd))
+                item = wishlist_service.add_game(
+                    game_title=game_title,
+                    target_price=float(target_price),
+                    currency=currency,
+                )
             except ValueError as exc:
                 return f"Ошибка валидации: {exc}"
             return json.dumps(
@@ -123,8 +138,9 @@ def build_agent_tools(
                     "status": "added",
                     "id": item.id,
                     "game_title": item.game_title,
-                    "target_price_usd": item.target_price_usd,
-                    "last_checked_price_usd": item.last_checked_price_usd,
+                    "target_price": item.target_price,
+                    "last_checked_price": item.last_checked_price,
+                    "currency": item.currency,
                 },
                 ensure_ascii=False,
             )
@@ -136,8 +152,9 @@ def build_agent_tools(
                     {
                         "id": it.id,
                         "game_title": it.game_title,
-                        "target_price_usd": it.target_price_usd,
-                        "last_checked_price_usd": it.last_checked_price_usd,
+                        "target_price": it.target_price,
+                        "last_checked_price": it.last_checked_price,
+                        "currency": it.currency,
                     }
                     for it in items
                 ],
@@ -146,7 +163,10 @@ def build_agent_tools(
 
         if act == "remove":
             deleted = wishlist_service.remove_game(game_title)
-            return json.dumps({"status": "deleted" if deleted else "not_found", "game_title": game_title}, ensure_ascii=False)
+            return json.dumps(
+                {"status": "deleted" if deleted else "not_found", "game_title": game_title},
+                ensure_ascii=False,
+            )
 
         if act == "check_alerts":
             events = wishlist_service.check_alerts()
@@ -156,8 +176,9 @@ def build_agent_tools(
                     "alerts": [
                         {
                             "game_title": e.game_title,
-                            "current_price_usd": e.current_price_usd,
-                            "target_price_usd": e.target_price_usd,
+                            "current_price": e.current_price,
+                            "target_price": e.target_price,
+                            "currency": e.currency,
                             "discount_percent": e.discount_percent,
                             "message": e.message,
                         }

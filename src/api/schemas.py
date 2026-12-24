@@ -48,6 +48,7 @@ class ChatResponse(BaseModel):
 class RagSearchRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=1000)
     top_k: int = Field(default=3, ge=1, le=10)
+    min_score: float = Field(default=0.15, ge=0.0, le=1.0)
 
 
 class RagSearchResponse(BaseModel):
@@ -57,7 +58,8 @@ class RagSearchResponse(BaseModel):
 
 class WishlistAddRequest(BaseModel):
     game_title: str = Field(..., min_length=1, max_length=255)
-    target_price_usd: float = Field(..., ge=0.0, le=1000.0)
+    target_price: float = Field(..., ge=0.0, le=100000.0)
+    currency: str = Field(default="RUB", pattern="^(RUB|USD)$")
     user_id: str = Field(default="default", min_length=1, max_length=64)
 
 
@@ -66,16 +68,18 @@ class WishlistItemSchema(BaseModel):
     user_id: str
     game_title: str
     steam_appid: int | None
-    target_price_usd: float
-    last_checked_price_usd: float | None
+    target_price: float
+    last_checked_price: float | None
+    currency: str
     created_at: datetime
 
 
 class DiscountAlertSchema(BaseModel):
     wishlist_id: int
     game_title: str
-    target_price_usd: float
-    current_price_usd: float
+    target_price: float
+    current_price: float
+    currency: str
     discount_percent: int
     message: str
 
@@ -88,8 +92,9 @@ class AlertCheckResponse(BaseModel):
 class NotificationLogSchema(BaseModel):
     id: int
     game_title: str
-    target_price_usd: float
-    observed_price_usd: float
+    target_price: float
+    observed_price: float
+    currency: str
     discount_percent: int
     message: str
     created_at: str
