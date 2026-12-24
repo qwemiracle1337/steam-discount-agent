@@ -6,11 +6,8 @@
         <mxCell id="1" parent="0" />
 
         <!-- Title -->
-        <mxCell id="title" value="C4 Model (Level 2: Container Diagram) - Steam Discount Agent" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1">
-          <mxGeometry x="30" y="16" width="760" height="32" as="geometry" />
-        </mxCell>
-        <mxCell id="subtitle" value="Слоистая архитектура, границы контейнеров Docker Compose, протоколы обмена и внешние сервисы" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=12;fontColor=#475569;" vertex="1" parent="1">
-          <mxGeometry x="30" y="46" width="760" height="22" as="geometry" />
+        <mxCell id="title" value="C4 Container Diagram - Steam Discount Agent" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="30" y="24" width="760" height="32" as="geometry" />
         </mxCell>
 
         <!-- Person: User -->
@@ -63,10 +60,6 @@
           <mxGeometry x="1085" y="555" width="245" height="125" as="geometry" />
         </mxCell>
 
-        <!-- Legend -->
-        <mxCell id="legend" value="Легенда C4:  [Темно-синий] Person  |  [Синий] Application Container  |  [Цилиндр] Database Container  |  [Серый / Фиолетовый] External System" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;fontColor=#334155;fontSize=11;align=left;spacingLeft=12;" vertex="1" parent="1">
-          <mxGeometry x="30" y="762" width="1300" height="34" as="geometry" />
-        </mxCell>
 
         <!-- Edges -->
         <mxCell id="e_user_ui" value="Браузер&lt;br&gt;[HTTP]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;fontSize=10;fontColor=#1e293b;" edge="1" parent="1" source="user" target="ui">

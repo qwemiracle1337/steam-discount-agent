@@ -37,40 +37,40 @@ AI-агент для подбора игр в Steam, проверки актуа
 
 ```text
 steam-discount-agent/
-├── .github/workflows/ci.yml      # GitHub Actions: ruff + pytest
+├── .github/workflows/ci.yml
 ├── data/
-│   ├── games_kb.json             # 24 карточки игр Steam для Qdrant
-│   └── rag_eval_dataset.json     # 16 размеченных запросов (12 single + 4 multi-relevant)
+│   ├── games_kb.json
+│   └── rag_eval_dataset.json
 ├── docs/
-│   ├── screenshots/              # Скриншоты UI, логов, Langfuse и Qdrant
-│   ├── use_case.drawio           # Схема UML Use Case
+│   ├── screenshots/
+│   ├── use_case.drawio
 │   ├── use_case.png
-│   ├── architecture_c4.drawio    # Схема C4 Container
+│   ├── architecture_c4.drawio
 │   ├── architecture_c4.png
-│   ├── agent_workflow.drawio     # Граф работы LangGraph-агента
+│   ├── agent_workflow.drawio
 │   ├── agent_workflow.png
-│   ├── rag_metrics.png           # График IR-метрик и RAGAS
-│   ├── eval_report.json          # Отчет оценки IR + RAGAS
-│   └── demo_run.json             # Лог 5-ходового диалога агента
+│   ├── rag_metrics.png
+│   ├── eval_report.json
+│   └── demo_run.json
 ├── scripts/
-│   ├── index_qdrant.py           # Индексация базы игр в Qdrant
-│   ├── run_eval.py               # Оценка Dense vs Reranker, RAGAS и выгрузка в Langfuse
-│   └── run_demo.py               # Демонстрация 5-ходового диалога и памяти
+│   ├── index_qdrant.py
+│   ├── run_eval.py
+│   └── run_demo.py
 ├── src/
-│   ├── config.py                 # Конфигурация (Pydantic BaseSettings)
-│   ├── domain/models.py          # Доменные сущности
-│   ├── infrastructure/           # Логирование, PostgresCheckpointerManager, Langfuse
-│   ├── repositories/             # QdrantGameRepository, PostgresWishlistRepository
-│   ├── services/                 # Agent, InputGuard, RAG+Reranker, Wishlist, Steam/CheapShark
-│   ├── tools/game_tools.py       # 4 инструмента агента
-│   ├── api/                      # FastAPI роутеры, Pydantic-схемы и DI-контейнер
-│   └── ui/app.py                 # Веб-интерфейс Streamlit
-├── tests/                        # 14 юнит-тестов (RAG, Guard, Wishlist, FastAPI)
-├── docker-compose.yml            # PostgreSQL 16 (:5434) + Qdrant v1.13.4 (:6333)
-├── Makefile                      # Команды запуска
-├── pyproject.toml                # Зависимости (uv), ruff и pytest
-├── uv.lock                       # Lock-файл зависимостей
-└── .env.example                  # Шаблон переменных окружения
+│   ├── config.py
+│   ├── domain/models.py
+│   ├── infrastructure/
+│   ├── repositories/
+│   ├── services/
+│   ├── tools/game_tools.py
+│   ├── api/
+│   └── ui/app.py
+├── tests/
+├── docker-compose.yml
+├── Makefile
+├── pyproject.toml
+├── uv.lock
+└── .env.example
 ```
 
 ---
