@@ -79,9 +79,13 @@ steam-discount-agent/
 
 ### 1. Сценарии использования (Use Case)
 
+Пользователь взаимодействует с системой через три основных сценария: диалог с AI-агентом (с обязательной проверкой безопасности ввода и опциональными инструментами подбора игр, проверки цен и просмотра источников), управление вишлистом скидок и прямой поиск по базе игр.
+
 ![Use Case Diagram](docs/use_case.png)
 
 ### 2. Контейнерная архитектура (C4 Container)
+
+Система разделена на четыре контейнера и изолированные внешние интеграции: клиентский интерфейс Streamlit обращается по HTTP/JSON к бэкенду FastAPI, который работает с векторной БД Qdrant, реляционной БД PostgreSQL 16, LLM GigaChat-2, API Steam/CheapShark и Langfuse Cloud.
 
 ![C4 Container Diagram](docs/architecture_c4.png)
 
@@ -93,6 +97,8 @@ steam-discount-agent/
 - **Repositories & Infrastructure (`src/repositories/`, `src/infrastructure/`)**: доступ к Qdrant и PostgreSQL, `PostgresSaver`, Langfuse и `loguru`.
 
 ### 3. Граф выполнения агента (LangGraph Workflow)
+
+Каждый запрос пользователя проходит входной фильтр `InputGuardService`, подгружает состояние диалога из `PostgresSaver` и поступает в цикл ReAct на базе `GigaChat-2`. При необходимости вызова инструмента запрос проходит через middleware логирования `@wrap_tool_call`, после чего результат возвращается в LLM, а финальное состояние и трейс сохраняются в PostgreSQL и Langfuse.
 
 ![LangGraph Agent Workflow](docs/agent_workflow.png)
 
@@ -214,17 +220,25 @@ uv run pytest -v
 
 ### Веб-интерфейс Streamlit: чат, выбор инструмента и источники из Qdrant
 
+На запрос по подбору мрачной RPG агент автоматически выбрал инструмент `search_games_kb`, извлек карточки из Qdrant (`The Witcher 3: Wild Hunt` с релевантностью `97.0%`) и сформировал ответ строго на основе найденных данных. В боковой панели отображается актуальный статус API, PostgreSQL, Qdrant (24 игры) и Langfuse.
+
 ![Чат с AI-агентом и раскрытые логи инструментов и чанков](docs/screenshots/ui_chat_rag.png)
 
 ### Веб-интерфейс Streamlit: вишлист и отслеживание скидок
+
+Вкладка вишлиста позволяет добавлять игры с целевой ценой в рублях или долларах и сразу проверяет актуальную стоимость в российском Steam: для `Hades` зафиксирована цена `220 ₽` при целевом пороге `500 ₽` (статус «Выгодная цена»).
 
 ![Вишлист и отслеживание скидок в рублях](docs/screenshots/ui_wishlist.png)
 
 ### Консольные логи: выбор 4 инструментов, память PostgreSQL и Langfuse
 
+Вывод `loguru` при выполнении 5-ходового сценария `scripts/run_demo.py`: фиксируется вызов каждого инструмента (`[Agent Tool Selected]`), аргументы и время выполнения, сохранение `27` checkpoint-записей в PostgreSQL для сессии `demo-c78a4511`, список всех 4 задействованных инструментов и отправка трейсов в Langfuse.
+
 ![Логи выполнения 5-ходового диалога](docs/screenshots/console_logs.png)
 
 ### Langfuse Cloud: список трейсов и детализация вызова агента
+
+Таблица трейсов LangGraph в Langfuse Cloud отражает историю всех запусков агента по пользовательским запросам, а детальное дерево конкретного запуска показывает цепочку `LangGraph`, вызовов `GigaChat`, инструмента `manage_wishlist`, подключенный список всех 4 инструментов и `13` сообщений истории диалога из PostgreSQL.
 
 ![Список трейсов LangGraph в Langfuse Cloud](docs/screenshots/langfuse_traces_list.png)
 
@@ -232,8 +246,14 @@ uv run pytest -v
 
 ### Langfuse Cloud: оценочный датасет и эксперимент IR + RAGAS
 
+Результаты эксперимента `qdrant_rerank_ragas_eval` по датасету `steam_games_rag_eval_v2` (16 запросов) в Langfuse Cloud: агрегированные метрики качества извлечения (`hit_at_1 = 0.94`, `hit_at_3 = 1.00`, `recall_at_3 = 0.98`, `mrr_at_5 = 0.97`, `ndcg_at_5 = 0.96`) и 4 метрики RAGAS (`faithfulness = 0.99`, `answer_relevancy = 0.85`, `context_precision = 0.67`, `context_recall = 1.00`).
+
 ![Эксперимент qdrant_rerank_ragas_eval в Langfuse Cloud](docs/screenshots/langfuse_dataset_ragas.png)
 
-### Qdrant Dashboard: коллекция карточек игр
+### Qdrant Dashboard: коллекция карточек игр и граф векторной близости
+
+В дашборде Qdrant показана проиндексированная коллекция `steam_games_kb` с полным payload карточки (`doc_id`, `steam_appid`, жанры, отзывы, описание), а также граф семантической близости векторов вокруг выбранного узла `The Witcher 3: Wild Hunt` (`id = 1`).
 
 ![Коллекция steam_games_kb в Qdrant Dashboard](docs/screenshots/qdrant_dashboard.png)
+
+![Граф ближайших соседей в векторном пространстве Qdrant](docs/screenshots/qdrant_graph.png)
