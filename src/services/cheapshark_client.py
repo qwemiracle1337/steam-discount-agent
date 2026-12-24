@@ -31,11 +31,27 @@ class CheapSharkClient:
                 if not games:
                     return None
 
-                # Предпочитаем запись со steamAppID и наиболее точным названием
+                # Предпочитаем точное совпадение названия со steamAppID, затем вхождение
+                target_lower = clean.lower()
                 best = next(
-                    (g for g in games if g.get("steamAppID") and clean.lower() in str(g.get("external", "")).lower()),
-                    games[0],
+                    (
+                        g
+                        for g in games
+                        if g.get("steamAppID")
+                        and str(g.get("external", "")).strip().lower() == target_lower
+                    ),
+                    None,
                 )
+                if best is None:
+                    best = next(
+                        (
+                            g
+                            for g in games
+                            if g.get("steamAppID")
+                            and target_lower in str(g.get("external", "")).lower()
+                        ),
+                        games[0],
+                    )
                 game_id = str(best["gameID"])
                 r_detail = client.get(
                     "https://www.cheapshark.com/api/1.0/games",

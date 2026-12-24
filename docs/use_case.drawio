@@ -1,0 +1,155 @@
+<mxfile host="app.diagrams.net" agent="SteamDiscountAgent" version="24.7.17">
+  <diagram id="use-case-diagram" name="UML Use Case Diagram">
+    <mxGraphModel dx="1420" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1260" pageHeight="820" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="uc_title" value="UML Use Case Diagram - Steam Discount Agent" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="30" y="16" width="760" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_subtitle" value="Сценарии взаимодействия пользователя и инженера с системой (UML 2.5: association, «include», «extend»)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=12;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="30" y="46" width="860" height="22" as="geometry" />
+        </mxCell>
+
+        <!-- System Boundary -->
+        <mxCell id="uc_boundary" value="&lt;b&gt;Steam Discount Agent&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=16;spacingTop=10;fontSize=14;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="215" y="86" width="995" height="700" as="geometry" />
+        </mxCell>
+
+        <!-- Actor 1: User -->
+        <mxCell id="actor_user" value="Пользователь" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;strokeColor=#0f172a;strokeWidth=2;fillColor=#e2e8f0;fontSize=12;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="75" y="295" width="40" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Actor 2: ML/AI Engineer -->
+        <mxCell id="actor_eng" value="Инженер /&#xa;Преподаватель" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;strokeColor=#0f172a;strokeWidth=2;fillColor=#e2e8f0;fontSize=12;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="75" y="615" width="40" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Base Use Cases (User) -->
+        <mxCell id="uc_chat" value="Общаться с AI-агентом&lt;br&gt;в рамках сессии (чат)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#1d4ed8;strokeWidth=2;fontColor=#1e3a8a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="275" y="215" width="235" height="78" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_wishlist" value="Управлять вишлистом&lt;br&gt;скидок (PostgreSQL)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#1d4ed8;strokeWidth=2;fontColor=#1e3a8a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="275" y="435" width="235" height="78" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_direct_rag" value="Выполнить прямой&lt;br&gt;поиск в Qdrant (RAG)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#1d4ed8;strokeWidth=2;fontColor=#1e3a8a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="275" y="535" width="235" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- Included Use Case (Mandatory on every chat turn) -->
+        <mxCell id="uc_guard" value="Проверить ввод&lt;br&gt;(InputGuard: injection и PII)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=1.8;fontColor=#78350f;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="860" y="108" width="290" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- Extended Use Cases for Chat (clean single vertical column on the right) -->
+        <mxCell id="uc_ext_rag" value="Подобрать игру по описанию&lt;br&gt;(Qdrant + Cross-Encoder)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.6;fontColor=#0f172a;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="860" y="178" width="290" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_ext_steam" value="Узнать текущую цену и скидку&lt;br&gt;(Steam Store API)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.6;fontColor=#0f172a;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="860" y="248" width="290" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_ext_history" value="Проверить исторический минимум&lt;br&gt;цены (CheapShark API)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.6;fontColor=#0f172a;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="860" y="318" width="290" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_ext_logs" value="Просмотреть логи инструментов&lt;br&gt;и извлеченные чанки Qdrant" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.6;fontColor=#0f172a;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="860" y="388" width="290" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- Extended Use Cases for Wishlist (clean vertical column below) -->
+        <mxCell id="uc_wl_add" value="Добавить игру с целевой ценой" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.6;fontColor=#0f172a;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="860" y="472" width="290" height="52" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_wl_alerts" value="Проверить скидки и получить&lt;br&gt;уведомления (алерты)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.6;fontColor=#0f172a;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="860" y="538" width="290" height="56" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_wl_remove" value="Удалить игру из вишлиста" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.6;fontColor=#0f172a;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="860" y="608" width="290" height="52" as="geometry" />
+        </mxCell>
+
+        <!-- Engineer Use Cases -->
+        <mxCell id="uc_index" value="Проиндексировать карточки&lt;br&gt;игр в Qdrant" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#15803d;strokeWidth=1.8;fontColor=#14532d;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="275" y="628" width="235" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc_eval" value="Оценить качество RAG&lt;br&gt;(IR + RAGAS) и трейсы Langfuse" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#15803d;strokeWidth=1.8;fontColor=#14532d;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="275" y="704" width="235" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Associations: User -->
+        <mxCell id="a_u_chat" style="endArrow=none;html=1;strokeColor=#0f172a;strokeWidth=1.8;" edge="1" parent="1" source="actor_user" target="uc_chat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_u_wl" style="endArrow=none;html=1;strokeColor=#0f172a;strokeWidth=1.8;" edge="1" parent="1" source="actor_user" target="uc_wishlist">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_u_rag" style="endArrow=none;html=1;strokeColor=#0f172a;strokeWidth=1.8;" edge="1" parent="1" source="actor_user" target="uc_direct_rag">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Associations: Engineer -->
+        <mxCell id="a_e_idx" style="endArrow=none;html=1;strokeColor=#0f172a;strokeWidth=1.8;" edge="1" parent="1" source="actor_eng" target="uc_index">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_e_eval" style="endArrow=none;html=1;strokeColor=#0f172a;strokeWidth=1.8;" edge="1" parent="1" source="actor_eng" target="uc_eval">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- «include» Chat -> InputGuard -->
+        <mxCell id="inc_guard" value="«include»" style="endArrow=open;dashed=1;html=1;strokeColor=#b45309;strokeWidth=1.6;fontSize=11;fontColor=#92400e;labelBackgroundColor=#f8fafc;" edge="1" parent="1" source="uc_chat" target="uc_guard">
+          <mxGeometry x="-0.05" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- «extend» Extensions -> Chat (UML 2.5 standard: extension -> base) -->
+        <mxCell id="ext_rag" value="«extend»" style="endArrow=open;dashed=1;html=1;strokeColor=#334155;strokeWidth=1.4;fontSize=11;fontColor=#1e293b;labelBackgroundColor=#f8fafc;" edge="1" parent="1" source="uc_ext_rag" target="uc_chat">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_steam" value="«extend»" style="endArrow=open;dashed=1;html=1;strokeColor=#334155;strokeWidth=1.4;fontSize=11;fontColor=#1e293b;labelBackgroundColor=#f8fafc;" edge="1" parent="1" source="uc_ext_steam" target="uc_chat">
+          <mxGeometry x="0.05" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_hist" value="«extend»" style="endArrow=open;dashed=1;html=1;strokeColor=#334155;strokeWidth=1.4;fontSize=11;fontColor=#1e293b;labelBackgroundColor=#f8fafc;" edge="1" parent="1" source="uc_ext_history" target="uc_chat">
+          <mxGeometry x="-0.12" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_logs" value="«extend»" style="endArrow=open;dashed=1;html=1;strokeColor=#334155;strokeWidth=1.4;fontSize=11;fontColor=#1e293b;labelBackgroundColor=#f8fafc;" edge="1" parent="1" source="uc_ext_logs" target="uc_chat">
+          <mxGeometry x="-0.15" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- «extend» Extensions -> Wishlist -->
+        <mxCell id="ext_wl_add" value="«extend»" style="endArrow=open;dashed=1;html=1;strokeColor=#334155;strokeWidth=1.4;fontSize=11;fontColor=#1e293b;labelBackgroundColor=#f8fafc;" edge="1" parent="1" source="uc_wl_add" target="uc_wishlist">
+          <mxGeometry x="-0.05" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_wl_alerts" value="«extend»" style="endArrow=open;dashed=1;html=1;strokeColor=#334155;strokeWidth=1.4;fontSize=11;fontColor=#1e293b;labelBackgroundColor=#f8fafc;" edge="1" parent="1" source="uc_wl_alerts" target="uc_wishlist">
+          <mxGeometry x="-0.05" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_wl_rem" value="«extend»" style="endArrow=open;dashed=1;html=1;strokeColor=#334155;strokeWidth=1.4;fontSize=11;fontColor=#1e293b;labelBackgroundColor=#f8fafc;" edge="1" parent="1" source="uc_wl_remove" target="uc_wishlist">
+          <mxGeometry x="-0.05" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

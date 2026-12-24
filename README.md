@@ -5,7 +5,7 @@ AI-агент для подбора игр в Steam, проверки актуа
 ## Содержание
 
 - [Возможности и соответствие требованиям](#возможности-и-соответствие-требованиям)
-- [Архитектура системы (C4 Container) и граф работы агента](#архитектура-системы-c4-container-и-граф-работы-агента)
+- [Use Case, архитектура (C4 Container) и граф работы агента](#use-case-архитектура-c4-container-и-граф-работы-агента)
 - [Структура репозитория](#структура-репозитория)
 - [Инструменты агента и защита ввода](#инструменты-агента-и-защита-ввода)
 - [Векторный поиск Qdrant, Cross-Encoder реранкинг и оценка RAGAS](#векторный-поиск-qdrant-cross-encoder-реранкинг-и-оценка-ragas)
@@ -32,9 +32,15 @@ AI-агент для подбора игр в Steam, проверки актуа
 
 ---
 
-## Архитектура системы (C4 Container) и граф работы агента
+## Use Case, архитектура (C4 Container) и граф работы агента
 
-### 1. Контейнерная архитектура (C4 Model, Level 2)
+### 1. Сценарии использования (UML Use Case)
+
+Диаграмма отражает основные сценарии работы пользователя и инженера с системой по стандарту UML 2.5 (исходник draw.io: [docs/use_case.drawio](docs/use_case.drawio)):
+
+![UML Use Case Diagram](docs/use_case.png)
+
+### 2. Контейнерная архитектура (C4 Model, Level 2)
 
 Диаграмма отражает границы системы в Docker Compose, слои бэкенда, базы данных, протоколы обмена и внешние API (исходник draw.io: [docs/architecture_c4.drawio](docs/architecture_c4.drawio)):
 
@@ -47,7 +53,7 @@ AI-агент для подбора игр в Steam, проверки актуа
 - **Domain (`src/domain/`)**: чистые датаклассы предметной области (`GameChunk`, `SteamGamePrice`, `DealHistory`, `WishlistItem`, `DiscountAlertEvent`, `AgentTurnResult`).
 - **Repositories & Infrastructure (`src/repositories/`, `src/infrastructure/`)**: доступ к Qdrant и PostgreSQL, `PostgresCheckpointerManager`, Langfuse client и настройка логирования `loguru`.
 
-### 2. Граф выполнения и маршрутизации инструментов (LangGraph Workflow)
+### 3. Граф выполнения и маршрутизации инструментов (LangGraph Workflow)
 
 Схема описывает жизненный цикл одного хода агента в стиле workflow-графов (защитный фильтр, загрузка памяти PostgreSQL, цикл ReAct, middleware логирования инструментов и отправка трейса в Langfuse; исходник draw.io: [docs/agent_workflow.drawio](docs/agent_workflow.drawio)):
 
@@ -64,6 +70,8 @@ steam-discount-agent/
 │   ├── games_kb.json             # 24 структурированные карточки игр Steam для Qdrant
 │   └── rag_eval_dataset.json     # 16 перефразированных запросов (12 single + 4 multi-relevant)
 ├── docs/
+│   ├── use_case.drawio           # Исходник диаграммы UML Use Case (draw.io)
+│   ├── use_case.png              # Экспорт UML Use Case
 │   ├── architecture_c4.drawio    # Исходник диаграммы C4 Container (draw.io)
 │   ├── architecture_c4.png       # Экспорт C4 Container
 │   ├── agent_workflow.drawio     # Исходник workflow-графа агента (draw.io)

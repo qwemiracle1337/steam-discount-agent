@@ -4,6 +4,7 @@ from fastapi import Request
 
 from src.config import Settings, get_settings
 from src.infrastructure.checkpointer import PostgresCheckpointerManager
+from src.infrastructure.langfuse_client import flush_langfuse
 from src.infrastructure.logging import configure_logging
 from src.repositories.postgres_repo import PostgresWishlistRepository
 from src.repositories.qdrant_repo import QdrantGameRepository
@@ -46,6 +47,7 @@ class ServiceContainer:
         self.checkpointer_mgr.start()
 
     def shutdown(self) -> None:
+        flush_langfuse(self.settings)
         self.checkpointer_mgr.close()
 
 
