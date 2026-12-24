@@ -1,0 +1,161 @@
+{
+  "thread_id": "demo-31ca42a7",
+  "postgres_checkpoints_count": 27,
+  "unique_tools_used": [
+    "check_price_history",
+    "manage_wishlist",
+    "search_games_kb",
+    "search_steam_game"
+  ],
+  "turns": [
+    {
+      "turn": 1,
+      "user_message": "Посоветуй динамичный изометрический рогалик по древнегреческой мифологии с отличными отзывами.",
+      "answer": "Лучшая игра под твои критерии — **Hades**:\n- Жанр: динамичный изометрический экшен-рогалик\n- Тематика: древнегреческая мифология\n- Отзывы: крайне положительные (98%)\n- Особенности: сюжет развивается между забегами, синергия благословений богов, низкие требования\n\nЕсли хочешь узнать текущую скидку или цену Hades в Steam, спроси меня об этом прямо сейчас!",
+      "tools_called": [
+        {
+          "tool_name": "search_games_kb",
+          "arguments": {
+            "query": "динамичный изометрический рогалик по древнегреческой мифологии с отличными отзывами",
+            "top_k": 3
+          },
+          "result_preview": "[{\"doc_id\": \"hades\", \"title\": \"Hades\", \"score\": 0.8691, \"genres\": [\"Roguelike\", \"Action\", \"Indie\", \"Mythology\"], \"coop\": false, \"base_price_usd\": 24.99, \"review_summary\": \"Крайне положительные (98%)\", \"content\": \"Hades -"
+        }
+      ],
+      "retrieved_chunks": [
+        {
+          "doc_id": "hades",
+          "steam_appid": 1145360,
+          "title": "Hades",
+          "genres": [
+            "Roguelike",
+            "Action",
+            "Indie",
+            "Mythology"
+          ],
+          "coop": false,
+          "base_price_usd": 24.99,
+          "review_summary": "Крайне положительные (98%)",
+          "score": 0.8691,
+          "content": "Hades - динамичный изометрический экшен-рогалик от Supergiant Games по мотивам древнегреческой мифологии. Принц Загрей пытается сбежать из Подземного мира, получая благословения олимпийских богов (Зевса, Афины, Посейдона), комбинируя синергии и прокачивая постоянные улучшения после каждой смерти. Выделяется отличным сюжетом, который развивается между забегами, динамичной боевой системой, стильным артом и низкими системными требованиями (идет даже на встроенной графике и Steam Deck)."
+        },
+        {
+          "doc_id": "slay_the_spire",
+          "steam_appid": 646570,
+          "title": "Slay the Spire",
+          "genres": [
+            "Deckbuilder",
+            "Roguelike",
+            "Strategy",
+            "Card Game",
+            "Indie"
+          ],
+          "coop": false,
+          "base_price_usd": 24.99,
+          "review_summary": "Крайне положительные (97%)",
+          "score": 0.8282,
+          "content": "Slay the Spire - эталонный карточный пошаговый рогалик (deckbuilder). Игрок выбирает одного из 4 персонажей с уникальными колодами и реликвиями и поднимается на Шпиль, выстраивая синергии карт и просчитывая ходы противников. Отлично подходит для коротких игровых сессий по 30-45 минут и запускается на любом ноутбуке."
+        },
+        {
+          "doc_id": "disco_elysium",
+          "steam_appid": 632470,
+          "title": "Disco Elysium - The Final Cut",
+          "genres": [
+            "CRPG",
+            "Detective",
+            "Story Rich",
+            "Indie"
+          ],
+          "coop": false,
+          "base_price_usd": 39.99,
+          "review_summary": "Очень положительные (93%)",
+          "score": 0.8175,
+          "content": "Disco Elysium - детективная ролевая игра полностью без традиционной боевой системы, построенная на диалогах, проверках 24 внутренних навыков психики детектива с амнезией и политико-философских дилеммах в вымышленном городе Ревашоль. Версия The Final Cut включает полную английскую озвучку и отличную русскую текстовую локализацию. Часто продается со скидкой 75%."
+        }
+      ],
+      "latency_ms": 5429.3,
+      "trace_id": "5fa7afdf67752290609fe5a7a5182ab2"
+    },
+    {
+      "turn": 2,
+      "user_message": "Сколько сейчас стоит первая рекомендованная игра в Steam?",
+      "answer": "Сейчас Hades в Steam стоит $6.24 (-75% от первоначальной цены $24.99).",
+      "tools_called": [
+        {
+          "tool_name": "search_steam_game",
+          "arguments": {
+            "title": "Hades"
+          },
+          "result_preview": "{\"appid\": 1145360, \"title\": \"Hades\", \"current_price_usd\": 6.24, \"original_price_usd\": 24.99, \"discount_percent\": 75, \"currency\": \"USD\", \"store_url\": \"https://store.steampowered.com/app/1145360/\", \"short_description\": \"Бр"
+        }
+      ],
+      "retrieved_chunks": [],
+      "latency_ms": 1291.4,
+      "trace_id": "5a94424f6dd6c35446306ec35edab52f"
+    },
+    {
+      "turn": 3,
+      "user_message": "Проверь ее исторический минимум цены и скажи, стоит ли покупать прямо сейчас.",
+      "answer": "Исторически минимальная цена Hades — $6.24, и именно эта цена действует сейчас. Это отличный момент для покупки, учитывая, что игра уже была доступна по такой цене раньше.",
+      "tools_called": [
+        {
+          "tool_name": "check_price_history",
+          "arguments": {
+            "title": "Hades"
+          },
+          "result_preview": "{\"title\": \"Hades\", \"steam_appid\": \"1145360\", \"current_best_usd\": 6.24, \"retail_price_usd\": 24.99, \"cheapest_ever_usd\": 6.24, \"cheapest_ever_date\": \"2025-09-17\", \"discount_percent\": 75, \"recommendation\": \"Отличная цена: с"
+        }
+      ],
+      "retrieved_chunks": [],
+      "latency_ms": 1119.6,
+      "trace_id": "4fdff8f2dba56e43693628f9c0ddddec"
+    },
+    {
+      "turn": 4,
+      "user_message": "Добавь эту игру в мой вишлист с целевой ценой 30 долларов, а затем проверь скидки по вишлисту.",
+      "answer": "Игра Hades добавлена в ваш вишлист с целевой ценой $30. Сейчас игра стоит всего $6.24 (-75%), что значительно ниже вашей цели. Выгодное предложение!",
+      "tools_called": [
+        {
+          "tool_name": "manage_wishlist",
+          "arguments": {
+            "action": "add",
+            "game_title": "Hades",
+            "target_price_usd": 30
+          },
+          "result_preview": "{\"status\": \"added\", \"id\": 1, \"game_title\": \"Hades\", \"target_price_usd\": 30.0, \"last_checked_price_usd\": 6.24}"
+        },
+        {
+          "tool_name": "manage_wishlist",
+          "arguments": {
+            "action": "check_alerts",
+            "game_title": "Hades",
+            "target_price_usd": 30
+          },
+          "result_preview": "{\"triggered_count\": 1, \"alerts\": [{\"game_title\": \"Hades\", \"current_price_usd\": 6.24, \"target_price_usd\": 30.0, \"discount_percent\": 75, \"message\": \"СКИДКА! Игра 'Hades' сейчас стоит $6.24 (скидка -75%), что не выше вашей "
+        }
+      ],
+      "retrieved_chunks": [],
+      "latency_ms": 3181.0,
+      "trace_id": "d478467bc67b47a9fb6b791f294500e2"
+    },
+    {
+      "turn": 5,
+      "user_message": "Покажи весь мой текущий вишлист.",
+      "answer": "Вот ваш текущий вишлист:\n\n1. Hades ($30.00 целевая цена)\n   Текущая цена: $6.24 (скидка -75%)\n\nВы можете увидеть актуальное состояние всех игр в вашем вишлисте и получить уведомления о выгодных предложениях.",
+      "tools_called": [
+        {
+          "tool_name": "manage_wishlist",
+          "arguments": {
+            "action": "list",
+            "game_title": "",
+            "target_price_usd": 0
+          },
+          "result_preview": "[{\"id\": 1, \"game_title\": \"Hades\", \"target_price_usd\": 30.0, \"last_checked_price_usd\": 6.24}]"
+        }
+      ],
+      "retrieved_chunks": [],
+      "latency_ms": 1137.1,
+      "trace_id": "957292ed2c768427a7b837bfc0866fd2"
+    }
+  ]
+}
