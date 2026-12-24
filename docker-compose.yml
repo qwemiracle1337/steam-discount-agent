@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: steam-agent-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-steam_agent}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-steam_agent_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-steam_agent_db}
+    ports:
+      - "${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - steam_agent_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-steam_agent} -d ${POSTGRES_DB:-steam_agent_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.4
+    container_name: steam-agent-qdrant
+    restart: unless-stopped
+    ports:
+      - "${QDRANT_PORT:-6333}:6333"
+      - "6334:6334"
+    volumes:
+      - steam_agent_qdrant:/qdrant/storage
+
+volumes:
+  steam_agent_pgdata:
+  steam_agent_qdrant:
