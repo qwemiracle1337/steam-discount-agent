@@ -1,5 +1,5 @@
 {
-  "thread_id": "demo-31ca42a7",
+  "thread_id": "demo-c78a4511",
   "postgres_checkpoints_count": 27,
   "unique_tools_used": [
     "check_price_history",
@@ -11,7 +11,7 @@
     {
       "turn": 1,
       "user_message": "Посоветуй динамичный изометрический рогалик по древнегреческой мифологии с отличными отзывами.",
-      "answer": "Лучшая игра под твои критерии — **Hades**:\n- Жанр: динамичный изометрический экшен-рогалик\n- Тематика: древнегреческая мифология\n- Отзывы: крайне положительные (98%)\n- Особенности: сюжет развивается между забегами, синергия благословений богов, низкие требования\n\nЕсли хочешь узнать текущую скидку или цену Hades в Steam, спроси меня об этом прямо сейчас!",
+      "answer": "Рекомендую **Hades** от студии Supergiant Games. Это динамичный изометрический рогалик с элементами греческой мифологии, где игрок управляет принцем Загреем, пытающимся выбраться из подземного царства мертвых. Игра выделяется:\n\n- Отличной сюжетной линией, раскрывающейся между забегами\n- Динамичной боевой системой и интересными механиками\n- Красивым визуалом и уникальным стилем\n- Низкими системными требованиями, позволяющими запускаться практически везде\n\nОбщий рейтинг отзывов крайне положительный (98%).",
       "tools_called": [
         {
           "tool_name": "search_games_kb",
@@ -19,7 +19,7 @@
             "query": "динамичный изометрический рогалик по древнегреческой мифологии с отличными отзывами",
             "top_k": 3
           },
-          "result_preview": "[{\"doc_id\": \"hades\", \"title\": \"Hades\", \"score\": 0.8691, \"genres\": [\"Roguelike\", \"Action\", \"Indie\", \"Mythology\"], \"coop\": false, \"base_price_usd\": 24.99, \"review_summary\": \"Крайне положительные (98%)\", \"content\": \"Hades -"
+          "result_preview": "[{\"doc_id\": \"hades\", \"title\": \"Hades\", \"score\": 0.9996, \"genres\": [\"Roguelike\", \"Action\", \"Indie\", \"Mythology\"], \"coop\": false, \"base_price_usd\": 24.99, \"review_summary\": \"Крайне положительные (98%)\", \"content\": \"Hades -"
         }
       ],
       "retrieved_chunks": [
@@ -36,67 +36,34 @@
           "coop": false,
           "base_price_usd": 24.99,
           "review_summary": "Крайне положительные (98%)",
-          "score": 0.8691,
+          "score": 0.9996,
           "content": "Hades - динамичный изометрический экшен-рогалик от Supergiant Games по мотивам древнегреческой мифологии. Принц Загрей пытается сбежать из Подземного мира, получая благословения олимпийских богов (Зевса, Афины, Посейдона), комбинируя синергии и прокачивая постоянные улучшения после каждой смерти. Выделяется отличным сюжетом, который развивается между забегами, динамичной боевой системой, стильным артом и низкими системными требованиями (идет даже на встроенной графике и Steam Deck)."
-        },
-        {
-          "doc_id": "slay_the_spire",
-          "steam_appid": 646570,
-          "title": "Slay the Spire",
-          "genres": [
-            "Deckbuilder",
-            "Roguelike",
-            "Strategy",
-            "Card Game",
-            "Indie"
-          ],
-          "coop": false,
-          "base_price_usd": 24.99,
-          "review_summary": "Крайне положительные (97%)",
-          "score": 0.8282,
-          "content": "Slay the Spire - эталонный карточный пошаговый рогалик (deckbuilder). Игрок выбирает одного из 4 персонажей с уникальными колодами и реликвиями и поднимается на Шпиль, выстраивая синергии карт и просчитывая ходы противников. Отлично подходит для коротких игровых сессий по 30-45 минут и запускается на любом ноутбуке."
-        },
-        {
-          "doc_id": "disco_elysium",
-          "steam_appid": 632470,
-          "title": "Disco Elysium - The Final Cut",
-          "genres": [
-            "CRPG",
-            "Detective",
-            "Story Rich",
-            "Indie"
-          ],
-          "coop": false,
-          "base_price_usd": 39.99,
-          "review_summary": "Очень положительные (93%)",
-          "score": 0.8175,
-          "content": "Disco Elysium - детективная ролевая игра полностью без традиционной боевой системы, построенная на диалогах, проверках 24 внутренних навыков психики детектива с амнезией и политико-философских дилеммах в вымышленном городе Ревашоль. Версия The Final Cut включает полную английскую озвучку и отличную русскую текстовую локализацию. Часто продается со скидкой 75%."
         }
       ],
-      "latency_ms": 5429.3,
-      "trace_id": "5fa7afdf67752290609fe5a7a5182ab2"
+      "latency_ms": 9940.4,
+      "trace_id": "856f93858d9302c86eba7d0fdff72f0a"
     },
     {
       "turn": 2,
       "user_message": "Сколько сейчас стоит первая рекомендованная игра в Steam?",
-      "answer": "Сейчас Hades в Steam стоит $6.24 (-75% от первоначальной цены $24.99).",
+      "answer": "Сейчас Hades в Steam стоит 220 рублей с учетом скидки 75%. Изначально игра продавалась за 880 рублей.",
       "tools_called": [
         {
           "tool_name": "search_steam_game",
           "arguments": {
             "title": "Hades"
           },
-          "result_preview": "{\"appid\": 1145360, \"title\": \"Hades\", \"current_price_usd\": 6.24, \"original_price_usd\": 24.99, \"discount_percent\": 75, \"currency\": \"USD\", \"store_url\": \"https://store.steampowered.com/app/1145360/\", \"short_description\": \"Бр"
+          "result_preview": "{\"appid\": 1145360, \"title\": \"Hades\", \"current_price\": 220.0, \"original_price\": 880.0, \"currency\": \"RUB\", \"discount_percent\": 75, \"current_price_usd\": 6.24, \"store_url\": \"https://store.steampowered.com/app/1145360/\", \"sho"
         }
       ],
       "retrieved_chunks": [],
-      "latency_ms": 1291.4,
-      "trace_id": "5a94424f6dd6c35446306ec35edab52f"
+      "latency_ms": 1874.7,
+      "trace_id": "c582579db37a8029ef65bcfb0cff438c"
     },
     {
       "turn": 3,
       "user_message": "Проверь ее исторический минимум цены и скажи, стоит ли покупать прямо сейчас.",
-      "answer": "Исторически минимальная цена Hades — $6.24, и именно эта цена действует сейчас. Это отличный момент для покупки, учитывая, что игра уже была доступна по такой цене раньше.",
+      "answer": "Исторически минимальная цена Hades составляет $6.24, и именно эта цена действует сейчас. Учитывая, что это совпадает с историческим минимумом, покупка является выгодной.",
       "tools_called": [
         {
           "tool_name": "check_price_history",
@@ -107,55 +74,58 @@
         }
       ],
       "retrieved_chunks": [],
-      "latency_ms": 1119.6,
-      "trace_id": "4fdff8f2dba56e43693628f9c0ddddec"
+      "latency_ms": 1432.6,
+      "trace_id": "e089bd526060a4f2f985c43447c12d0b"
     },
     {
       "turn": 4,
-      "user_message": "Добавь эту игру в мой вишлист с целевой ценой 30 долларов, а затем проверь скидки по вишлисту.",
-      "answer": "Игра Hades добавлена в ваш вишлист с целевой ценой $30. Сейчас игра стоит всего $6.24 (-75%), что значительно ниже вашей цели. Выгодное предложение!",
+      "user_message": "Добавь эту игру в мой вишлист с целевой ценой 400 рублей, а затем проверь скидки по вишлисту.",
+      "answer": "Игра успешно добавлена в ваш вишлист с целевой ценой 400 руб. Сейчас скидка на Hades достигла 75%, и текущая цена составила всего 220 руб., что значительно ниже вашей цели. Выгодное предложение!",
       "tools_called": [
         {
           "tool_name": "manage_wishlist",
           "arguments": {
             "action": "add",
+            "currency": "RUB",
             "game_title": "Hades",
-            "target_price_usd": 30
+            "target_price": 400
           },
-          "result_preview": "{\"status\": \"added\", \"id\": 1, \"game_title\": \"Hades\", \"target_price_usd\": 30.0, \"last_checked_price_usd\": 6.24}"
+          "result_preview": "{\"status\": \"added\", \"id\": 1, \"game_title\": \"Hades\", \"target_price\": 400.0, \"last_checked_price\": 220.0, \"currency\": \"RUB\"}"
         },
         {
           "tool_name": "manage_wishlist",
           "arguments": {
             "action": "check_alerts",
+            "currency": "RUB",
             "game_title": "Hades",
-            "target_price_usd": 30
+            "target_price": 400
           },
-          "result_preview": "{\"triggered_count\": 1, \"alerts\": [{\"game_title\": \"Hades\", \"current_price_usd\": 6.24, \"target_price_usd\": 30.0, \"discount_percent\": 75, \"message\": \"СКИДКА! Игра 'Hades' сейчас стоит $6.24 (скидка -75%), что не выше вашей "
+          "result_preview": "{\"triggered_count\": 1, \"alerts\": [{\"game_title\": \"Hades\", \"current_price\": 220.0, \"target_price\": 400.0, \"currency\": \"RUB\", \"discount_percent\": 75, \"message\": \"Цена на «Hades» снизилась до 220 ₽ (скидка -75%) - ниже ваше"
         }
       ],
       "retrieved_chunks": [],
-      "latency_ms": 3181.0,
-      "trace_id": "d478467bc67b47a9fb6b791f294500e2"
+      "latency_ms": 3729.1,
+      "trace_id": "3f15cf31404e271c1cfc09daa6d3d10a"
     },
     {
       "turn": 5,
       "user_message": "Покажи весь мой текущий вишлист.",
-      "answer": "Вот ваш текущий вишлист:\n\n1. Hades ($30.00 целевая цена)\n   Текущая цена: $6.24 (скидка -75%)\n\nВы можете увидеть актуальное состояние всех игр в вашем вишлисте и получить уведомления о выгодных предложениях.",
+      "answer": "Ваш текущий вишлист:\n\n1. Hades — целевая цена 400 руб., текущая цена 220 руб. (скидка 75%), ниже вашей цели.",
       "tools_called": [
         {
           "tool_name": "manage_wishlist",
           "arguments": {
             "action": "list",
+            "currency": "RUB",
             "game_title": "",
-            "target_price_usd": 0
+            "target_price": 0
           },
-          "result_preview": "[{\"id\": 1, \"game_title\": \"Hades\", \"target_price_usd\": 30.0, \"last_checked_price_usd\": 6.24}]"
+          "result_preview": "[{\"id\": 1, \"game_title\": \"Hades\", \"target_price\": 400.0, \"last_checked_price\": 220.0, \"currency\": \"RUB\"}]"
         }
       ],
       "retrieved_chunks": [],
-      "latency_ms": 1137.1,
-      "trace_id": "957292ed2c768427a7b837bfc0866fd2"
+      "latency_ms": 1093.9,
+      "trace_id": "14801f60a94c1823c4e6d309afdf028c"
     }
   ]
 }

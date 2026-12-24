@@ -42,6 +42,7 @@ steam-discount-agent/
 │   ├── games_kb.json             # 24 карточки игр Steam для Qdrant
 │   └── rag_eval_dataset.json     # 16 размеченных запросов (12 single + 4 multi-relevant)
 ├── docs/
+│   ├── screenshots/              # Скриншоты UI, логов, Langfuse и Qdrant
 │   ├── use_case.drawio           # Схема UML Use Case
 │   ├── use_case.png
 │   ├── architecture_c4.drawio    # Схема C4 Container
@@ -211,4 +212,28 @@ uv run pytest -v
 
 ## Скриншоты работы системы
 
-Раздел для скриншотов Langfuse Cloud (Traces, Datasets/RAGAS), Qdrant Dashboard и интерфейса Streamlit (`docs/screenshots/`).
+### Веб-интерфейс Streamlit: чат, выбор инструмента и источники из Qdrant
+
+![Чат с AI-агентом и раскрытые логи инструментов и чанков](docs/screenshots/ui_chat_rag.png)
+
+### Веб-интерфейс Streamlit: вишлист и отслеживание скидок
+
+![Вишлист и отслеживание скидок в рублях](docs/screenshots/ui_wishlist.png)
+
+### Консольные логи: выбор 4 инструментов, память PostgreSQL и Langfuse
+
+![Логи выполнения 5-ходового диалога](docs/screenshots/console_logs.png)
+
+### Langfuse Cloud: список трейсов и детализация вызова агента
+
+![Список трейсов LangGraph в Langfuse Cloud](docs/screenshots/langfuse_traces_list.png)
+
+![Детализация трейса: GigaChat-2, 4 инструмента и история диалога](docs/screenshots/langfuse_trace_detail.png)
+
+### Langfuse Cloud: оценочный датасет и эксперимент IR + RAGAS
+
+![Эксперимент qdrant_rerank_ragas_eval в Langfuse Cloud](docs/screenshots/langfuse_dataset_ragas.png)
+
+### Qdrant Dashboard: коллекция карточек игр
+
+![Коллекция steam_games_kb в Qdrant Dashboard](docs/screenshots/qdrant_dashboard.png)
