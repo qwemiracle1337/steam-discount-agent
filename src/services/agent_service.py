@@ -11,6 +11,7 @@ from src.domain.models import AgentTurnResult, GameChunk, ToolInvocationLog
 from src.infrastructure.checkpointer import PostgresCheckpointerManager
 from src.infrastructure.langfuse_client import create_langfuse_callback
 from src.services.cheapshark_client import CheapSharkClient
+from src.services.guard_service import InputGuardService
 from src.services.rag_service import RagService
 from src.services.steam_client import SteamStoreClient
 from src.services.wishlist_service import WishlistService
@@ -63,6 +64,7 @@ class SteamAgentService:
     ):
         self._settings = settings
         self._checkpointer_mgr = checkpointer_mgr
+        self._guard = InputGuardService()
         self._llm = GigaChat(
             credentials=settings.gigachat_credentials,
             model=settings.gigachat_model,
@@ -87,6 +89,29 @@ class SteamAgentService:
 
     def chat(self, message: str, thread_id: str = "default-session", user_id: str = "student") -> AgentTurnResult:
         t0 = time.perf_counter()
+
+        # Входной защитный слой: фильтрация prompt injection и маскирование PII
+        guard_res = self._guard.inspect(message)
+        if not guard_res.allowed:
+            latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+            logger.warning(f"[Agent Guard Blocked] thread_id='{thread_id}' | reason='{guard_res.blocked_reason}'")
+            return AgentTurnResult(
+                thread_id=thread_id,
+                answer=(
+                    "Запрос заблокирован защитным фильтром агента: "
+                    f"{guard_res.blocked_reason} Пожалуйста, задайте вопрос по подбору игр или скидкам Steam."
+                ),
+                tools_called=[],
+                retrieved_chunks=[],
+                latency_ms=latency_ms,
+                trace_id=None,
+            )
+        if guard_res.masked_pii_types:
+            logger.info(
+                f"[Agent Guard PII] thread_id='{thread_id}' | masked={list(guard_res.masked_pii_types)}"
+            )
+        safe_message = guard_res.sanitized_text
+
         chunks_buf: list[GameChunk] = []
         token = TURN_CHUNKS_CTX.set(chunks_buf)
 
@@ -103,9 +128,9 @@ class SteamAgentService:
             config["callbacks"] = [lf_handler]
 
         try:
-            logger.info(f"[Agent Turn] thread_id='{thread_id}' | user='{message}'")
+            logger.info(f"[Agent Turn] thread_id='{thread_id}' | user='{safe_message}'")
             result = self._agent.invoke(
-                {"messages": [{"role": "user", "content": message}]},
+                {"messages": [{"role": "user", "content": safe_message}]},
                 config=config,
             )
         finally:

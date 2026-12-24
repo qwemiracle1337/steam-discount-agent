@@ -56,7 +56,12 @@ def build_container(settings: Settings | None = None) -> ServiceContainer:
     checkpointer_mgr = PostgresCheckpointerManager(cfg.postgres_dsn)
     steam_client = SteamStoreClient()
     cheapshark_client = CheapSharkClient()
-    rag_service = RagService(qdrant_repo=qdrant_repo, embedding_model_name=cfg.embedding_model)
+    rag_service = RagService(
+        qdrant_repo=qdrant_repo,
+        embedding_model_name=cfg.embedding_model,
+        reranker_model_name=cfg.reranker_model,
+        use_reranker=cfg.use_reranker,
+    )
     wishlist_service = WishlistService(
         repo=postgres_repo,
         steam_client=steam_client,

@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://127.0.0.1:6333"
     qdrant_collection: str = "steam_games_kb"
     embedding_model: str = "intfloat/multilingual-e5-small"
+    reranker_model: str = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
+    use_reranker: bool = True
 
     # Langfuse Cloud
     langfuse_public_key: str = ""

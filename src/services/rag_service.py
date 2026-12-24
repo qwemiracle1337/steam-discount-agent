@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from loguru import logger
-from sentence_transformers import SentenceTransformer
+from sentence_transformers import CrossEncoder, SentenceTransformer
 
 from src.domain.models import GameChunk
 from src.repositories.qdrant_repo import QdrantGameRepository
@@ -43,14 +43,27 @@ def compute_retrieval_metrics(
     return metrics
 
 
-class RagService:
-    """Сервис индексации, векторного поиска в Qdrant, логирования чанков и оценки качества."""
+def _sigmoid(x: float) -> float:
+    return 1.0 / (1.0 + math.exp(-max(-20.0, min(20.0, x))))
 
-    def __init__(self, qdrant_repo: QdrantGameRepository, embedding_model_name: str):
+
+class RagService:
+    """Сервис индексации, векторного поиска Qdrant, Cross-Encoder реранкинга и оценки качества."""
+
+    def __init__(
+        self,
+        qdrant_repo: QdrantGameRepository,
+        embedding_model_name: str,
+        reranker_model_name: str = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+        use_reranker: bool = True,
+    ):
         self._repo = qdrant_repo
         self._model_name = embedding_model_name
+        self._reranker_name = reranker_model_name
+        self._use_reranker = use_reranker
         self._use_e5_prefix = "e5" in embedding_model_name.lower()
         self._embedder: SentenceTransformer | None = None
+        self._reranker: CrossEncoder | None = None
 
     @property
     def embedder(self) -> SentenceTransformer:
@@ -58,6 +71,13 @@ class RagService:
             logger.info(f"Загрузка модели эмбеддингов: {self._model_name}")
             self._embedder = SentenceTransformer(self._model_name)
         return self._embedder
+
+    @property
+    def reranker(self) -> CrossEncoder:
+        if self._reranker is None:
+            logger.info(f"Загрузка Cross-Encoder реранкера: {self._reranker_name}")
+            self._reranker = CrossEncoder(self._reranker_name)
+        return self._reranker
 
     def index_games_file(self, kb_path: Path) -> int:
         records = json.loads(kb_path.read_text(encoding="utf-8"))
@@ -95,13 +115,51 @@ class RagService:
         logger.info(f"В Qdrant проиндексировано {n_upserted} карточек игр из {kb_path.name}.")
         return n_upserted
 
-    def search_games(self, query: str, top_k: int = 3) -> list[GameChunk]:
+    def search_games(
+        self,
+        query: str,
+        top_k: int = 3,
+        use_reranker: bool | None = None,
+    ) -> list[GameChunk]:
+        apply_rerank = self._use_reranker if use_reranker is None else use_reranker
+        candidate_k = max(top_k * 3, 10) if apply_rerank else top_k
+
         q_in = f"query: {query}" if self._use_e5_prefix else query
         q_vec = self.embedder.encode([q_in], normalize_embeddings=True)[0].tolist()
-        chunks = self._repo.search(q_vec, top_k=top_k)
+        candidates = self._repo.search(q_vec, top_k=candidate_k)
+
+        if apply_rerank and len(candidates) > 1:
+            pairs = [
+                (query, f"{c.title}. Жанры: {', '.join(c.genres)}. {c.content}")
+                for c in candidates
+            ]
+            logits = self.reranker.predict(pairs)
+            scored = sorted(
+                zip(candidates, logits),
+                key=lambda item: float(item[1]),
+                reverse=True,
+            )[:top_k]
+            chunks = [
+                GameChunk(
+                    doc_id=ch.doc_id,
+                    steam_appid=ch.steam_appid,
+                    title=ch.title,
+                    genres=ch.genres,
+                    coop=ch.coop,
+                    base_price_usd=ch.base_price_usd,
+                    review_summary=ch.review_summary,
+                    score=round(_sigmoid(float(logit)), 4),
+                    content=ch.content,
+                )
+                for ch, logit in scored
+            ]
+            mode_label = "Qdrant + Cross-Encoder"
+        else:
+            chunks = candidates[:top_k]
+            mode_label = "Qdrant Dense"
 
         # Явное структурированное логирование извлеченных чанков (обязательное требование ТЗ)
-        logger.info(f"[RAG / Qdrant] Запрос: '{query}' -> извлечено {len(chunks)} чанков:")
+        logger.info(f"[RAG / {mode_label}] Запрос: '{query}' -> извлечено {len(chunks)} чанков:")
         for rank, ch in enumerate(chunks, start=1):
             logger.info(
                 f"  [chunk #{rank}] doc_id={ch.doc_id} | title='{ch.title}' | "
@@ -109,11 +167,16 @@ class RagService:
             )
         return chunks
 
-    def evaluate_dataset(self, eval_path: Path, top_k: int = 5) -> dict[str, Any]:
+    def evaluate_dataset(
+        self,
+        eval_path: Path,
+        top_k: int = 5,
+        use_reranker: bool | None = None,
+    ) -> dict[str, Any]:
         eval_items = json.loads(eval_path.read_text(encoding="utf-8"))
         per_query = []
         for item in eval_items:
-            chunks = self.search_games(item["query"], top_k=top_k)
+            chunks = self.search_games(item["query"], top_k=top_k, use_reranker=use_reranker)
             ranked_ids = [c.doc_id for c in chunks]
             m = compute_retrieval_metrics(ranked_ids, item["relevant_doc_ids"])
             per_query.append({
