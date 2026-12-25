@@ -77,7 +77,12 @@ class SteamStoreClient:
             "short_description": short_desc,
         }
 
-    def search_game(self, title: str, country_code: str | None = None) -> SteamGamePrice | None:
+    def search_game(
+        self,
+        title: str,
+        country_code: str | None = None,
+        include_usd: bool = True,
+    ) -> SteamGamePrice | None:
         clean = (title or "").strip()
         if not clean:
             return None
@@ -86,11 +91,12 @@ class SteamStoreClient:
         try:
             with httpx.Client(timeout=self._timeout, headers=self._headers) as client:
                 primary = self._fetch_for_country(client, clean, primary_cc)
-                us_data = (
-                    primary
-                    if primary_cc == "US"
-                    else self._fetch_for_country(client, clean, "US")
-                )
+                if primary_cc == "US":
+                    us_data = primary
+                elif primary is None or include_usd:
+                    us_data = self._fetch_for_country(client, clean, "US")
+                else:
+                    us_data = None
 
                 chosen = primary or us_data
                 if chosen is None:

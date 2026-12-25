@@ -45,7 +45,14 @@ class WishlistService:
 
         req_currency = (currency or "RUB").upper()
         cc = "US" if req_currency == "USD" else "RU"
-        steam_info = self._steam.search_game(game_title, country_code=cc)
+        steam_info = self._steam.search_game(game_title, country_code=cc, include_usd=False)
+
+        if steam_info is not None and steam_info.currency.upper() != req_currency:
+            raise ValueError(
+                f"Игра '{steam_info.title}' недоступна в валюте {req_currency} "
+                f"(доступна в {steam_info.currency}: {format_price(steam_info.current_price, steam_info.currency)}). "
+                f"Укажите целевую цену в {steam_info.currency}."
+            )
 
         appid = steam_info.appid if steam_info else None
         cur_price = steam_info.current_price if steam_info else None
@@ -79,13 +86,13 @@ class WishlistService:
 
         for item in items:
             cc = "US" if item.currency.upper() == "USD" else "RU"
-            steam_info = self._steam.search_game(item.game_title, country_code=cc)
-            if steam_info is not None:
+            steam_info = self._steam.search_game(item.game_title, country_code=cc, include_usd=False)
+            if steam_info is not None and steam_info.currency.upper() == item.currency.upper():
                 cur_price = steam_info.current_price
                 discount = steam_info.discount_percent
                 cur_currency = steam_info.currency
                 self._repo.update_last_price(item.id, cur_price, cur_currency, steam_info.appid)
-            else:
+            elif item.currency.upper() == "USD":
                 cs_info = self._cheapshark.get_price_history(item.game_title)
                 if cs_info is None:
                     continue
@@ -93,6 +100,8 @@ class WishlistService:
                 discount = cs_info.discount_percent
                 cur_currency = "USD"
                 self._repo.update_last_price(item.id, cur_price, cur_currency)
+            else:
+                continue
 
             if cur_currency == item.currency and is_discount_triggered(cur_price, item.target_price):
                 discount_txt = f" (скидка -{discount}%)" if discount > 0 else ""

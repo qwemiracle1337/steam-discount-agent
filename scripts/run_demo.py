@@ -12,7 +12,6 @@ import psycopg
 from loguru import logger
 
 from src.api.dependencies import build_container
-from src.infrastructure.langfuse_client import flush_langfuse
 
 DEMO_TURNS = [
     "Посоветуй динамичный изометрический рогалик по древнегреческой мифологии с отличными отзывами.",
@@ -78,8 +77,6 @@ def main() -> None:
         out_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
         logger.info(f"Лог демонстрации сохранен в {out_path}")
         logger.info(f"Использованные инструменты за диалог: {unique_tools}")
-
-        flush_langfuse(container.settings)
     finally:
         container.shutdown()
 

@@ -1,5 +1,6 @@
 import os
 import uuid
+from urllib.parse import quote
 
 import httpx
 import pandas as pd
@@ -248,7 +249,7 @@ with tab_wishlist:
                 label_visibility="collapsed",
             )
             if del_c2.button("Удалить выбранную", use_container_width=True):
-                api_delete(f"/wishlist/{del_title}")
+                api_delete(f"/wishlist/{quote(del_title, safe='')}")
                 st.rerun()
         else:
             st.info("Вишлист пока пуст. Добавьте игру в форме выше или попросите об этом агента в чате.")

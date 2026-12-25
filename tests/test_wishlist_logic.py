@@ -62,7 +62,7 @@ class FakeSteamClient:
     def __init__(self, prices: dict[str, SteamGamePrice]):
         self._prices = prices
 
-    def search_game(self, title: str, country_code: str | None = None):
+    def search_game(self, title: str, country_code: str | None = None, include_usd: bool = True):
         return self._prices.get(title.lower())
 
 
@@ -131,3 +131,28 @@ def test_wishlist_service_rejects_negative_target_price():
     )
     with pytest.raises(ValueError):
         service.add_game("Hades", target_price=-50.0, currency="RUB")
+
+
+def test_wishlist_service_rejects_currency_mismatch():
+    steam = FakeSteamClient(
+        {
+            "cyberpunk 2077": SteamGamePrice(
+                appid=1091500,
+                title="Cyberpunk 2077",
+                current_price=17.99,
+                original_price=59.99,
+                discount_percent=70,
+                currency="USD",
+                store_url="https://store.steampowered.com/app/1091500/",
+                current_price_usd=17.99,
+                original_price_usd=59.99,
+            )
+        }
+    )
+    service = WishlistService(
+        repo=FakeWishlistRepo(),
+        steam_client=steam,
+        cheapshark_client=FakeCheapSharkClient(),
+    )
+    with pytest.raises(ValueError, match="USD"):
+        service.add_game("Cyberpunk 2077", target_price=1500.0, currency="RUB")

@@ -13,25 +13,47 @@ CREATE TABLE IF NOT EXISTS wishlist_alerts (
     user_id VARCHAR(64) NOT NULL DEFAULT 'default',
     game_title VARCHAR(255) NOT NULL,
     steam_appid INTEGER,
-    target_price_usd DOUBLE PRECISION NOT NULL CHECK (target_price_usd >= 0),
-    last_checked_price_usd DOUBLE PRECISION,
+    target_price DOUBLE PRECISION NOT NULL CHECK (target_price >= 0),
+    last_checked_price DOUBLE PRECISION,
     currency VARCHAR(8) NOT NULL DEFAULT 'RUB',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (user_id, game_title)
 );
 
-ALTER TABLE wishlist_alerts
-    ADD COLUMN IF NOT EXISTS currency VARCHAR(8) NOT NULL DEFAULT 'RUB';
-
 CREATE TABLE IF NOT EXISTS discount_notifications (
     id SERIAL PRIMARY KEY,
     wishlist_id INTEGER NOT NULL REFERENCES wishlist_alerts(id) ON DELETE CASCADE,
-    observed_price_usd DOUBLE PRECISION NOT NULL,
+    observed_price DOUBLE PRECISION NOT NULL,
     currency VARCHAR(8) NOT NULL DEFAULT 'RUB',
     discount_percent INTEGER NOT NULL DEFAULT 0,
     message TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'wishlist_alerts' AND column_name = 'target_price_usd'
+    ) THEN
+        ALTER TABLE wishlist_alerts RENAME COLUMN target_price_usd TO target_price;
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'wishlist_alerts' AND column_name = 'last_checked_price_usd'
+    ) THEN
+        ALTER TABLE wishlist_alerts RENAME COLUMN last_checked_price_usd TO last_checked_price;
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'discount_notifications' AND column_name = 'observed_price_usd'
+    ) THEN
+        ALTER TABLE discount_notifications RENAME COLUMN observed_price_usd TO observed_price;
+    END IF;
+END $$;
+
+ALTER TABLE wishlist_alerts
+    ADD COLUMN IF NOT EXISTS currency VARCHAR(8) NOT NULL DEFAULT 'RUB';
 
 ALTER TABLE discount_notifications
     ADD COLUMN IF NOT EXISTS currency VARCHAR(8) NOT NULL DEFAULT 'RUB';
@@ -73,16 +95,16 @@ class PostgresWishlistRepository:
     ) -> WishlistItem:
         sql = """
         INSERT INTO wishlist_alerts (
-            user_id, game_title, steam_appid, target_price_usd, last_checked_price_usd, currency
+            user_id, game_title, steam_appid, target_price, last_checked_price, currency
         )
         VALUES (%s, %s, %s, %s, %s, %s)
         ON CONFLICT (user_id, game_title)
         DO UPDATE SET
-            target_price_usd = EXCLUDED.target_price_usd,
+            target_price = EXCLUDED.target_price,
             currency = EXCLUDED.currency,
             steam_appid = COALESCE(EXCLUDED.steam_appid, wishlist_alerts.steam_appid),
-            last_checked_price_usd = COALESCE(EXCLUDED.last_checked_price_usd, wishlist_alerts.last_checked_price_usd)
-        RETURNING id, user_id, game_title, steam_appid, target_price_usd, last_checked_price_usd, currency, created_at;
+            last_checked_price = COALESCE(EXCLUDED.last_checked_price, wishlist_alerts.last_checked_price)
+        RETURNING id, user_id, game_title, steam_appid, target_price, last_checked_price, currency, created_at;
         """
         with self._conn() as conn:
             row = conn.execute(
@@ -93,7 +115,7 @@ class PostgresWishlistRepository:
 
     def list_items(self, user_id: str = "default") -> list[WishlistItem]:
         sql = """
-        SELECT id, user_id, game_title, steam_appid, target_price_usd, last_checked_price_usd, currency, created_at
+        SELECT id, user_id, game_title, steam_appid, target_price, last_checked_price, currency, created_at
         FROM wishlist_alerts
         WHERE user_id = %s
         ORDER BY created_at DESC, id DESC;
@@ -117,7 +139,7 @@ class PostgresWishlistRepository:
     ) -> None:
         sql = """
         UPDATE wishlist_alerts
-        SET last_checked_price_usd = %s,
+        SET last_checked_price = %s,
             currency = COALESCE(%s, currency),
             steam_appid = COALESCE(%s, steam_appid)
         WHERE id = %s;
@@ -127,7 +149,7 @@ class PostgresWishlistRepository:
 
     def log_notification(self, event: DiscountAlertEvent) -> int:
         sql = """
-        INSERT INTO discount_notifications (wishlist_id, observed_price_usd, currency, discount_percent, message)
+        INSERT INTO discount_notifications (wishlist_id, observed_price, currency, discount_percent, message)
         VALUES (%s, %s, %s, %s, %s)
         RETURNING id;
         """
@@ -140,8 +162,8 @@ class PostgresWishlistRepository:
 
     def list_recent_notifications(self, limit: int = 20) -> list[dict]:
         sql = """
-        SELECT n.id, w.game_title, w.target_price_usd AS target_price,
-               n.observed_price_usd AS observed_price, n.currency,
+        SELECT n.id, w.game_title, w.target_price,
+               n.observed_price, n.currency,
                n.discount_percent, n.message, n.created_at
         FROM discount_notifications n
         JOIN wishlist_alerts w ON w.id = n.wishlist_id
@@ -165,8 +187,8 @@ class PostgresWishlistRepository:
             user_id=str(row["user_id"]),
             game_title=str(row["game_title"]),
             steam_appid=row["steam_appid"],
-            target_price=float(row["target_price_usd"]),
-            last_checked_price=float(row["last_checked_price_usd"]) if row["last_checked_price_usd"] is not None else None,
+            target_price=float(row["target_price"]),
+            last_checked_price=float(row["last_checked_price"]) if row["last_checked_price"] is not None else None,
             currency=str(row.get("currency") or "RUB"),
             created_at=row["created_at"],
         )
