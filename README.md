@@ -29,7 +29,7 @@ AI-агент для подбора игр в Steam, проверки актуа
 | Региональные цены Steam | Приоритет российского Steam (RUB) с автоматическим fallback на US Steam (USD) для недоступных в РФ игр |
 | Безопасность ввода | `InputGuardService`: фильтрация prompt injection (RU/EN) и маскирование PII (email, телефон, номер карты) |
 | Наблюдаемость | Langfuse Cloud: трейсинг запусков агента, датасет `steam_games_rag_eval_v2` (16 запросов) и эксперимент `qdrant_rerank_ragas_eval` |
-| Стек и CI | `uv` (`pyproject.toml`, `uv.lock`), FastAPI, Streamlit, `pytest` (14 тестов), `ruff`, GitHub Actions |
+| Стек и CI | `uv` (`pyproject.toml`, `uv.lock`), FastAPI, Streamlit, `pytest` (15 тестов), `ruff`, GitHub Actions |
 
 ---
 
